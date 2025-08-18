@@ -9,10 +9,10 @@ export interface SignInResponse {
     username: string;
     id: number;
 }
-
+const BASE_URL = `${process.env.NEXT_PUBLIC_API_BASE_URL}`;
 
 export const signInAPI = async (username: string, password: string): Promise<SignInResponse> => {
-    const response = await fetch("http://localhost:8081/api/sign-in", {
+    const response = await fetch( ` ${BASE_URL}/sign-in`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

@@ -5,12 +5,18 @@ export interface RecordAPI {
     WarehouseID: number;
     ArchiveAgencyID: number;
 }   
+export interface RecordPaginate{
+    data: RecordAPI[],
+    total: number,
+    page: number,
+    totalPages: number
+}
 
 const BASE_URL = `${process.env.NEXT_PUBLIC_API_BASE_URL}/record`;
 
-export const getRecord = async  () : Promise<RecordAPI[]> =>{
+export const getRecord = async  (page: number =1) : Promise<RecordPaginate> =>{
 
-    const response = await fetch(BASE_URL);
+    const response = await fetch(`${BASE_URL}?page=${page}`);
     if (!response.ok) throw new Error("Lấy danh sách hồ sơ thất bại");
     return response.json();
 }
@@ -71,4 +77,22 @@ export const search = async (params?: { archiveAgencyID?: number; warehouseID?: 
 
   if (!res.ok) throw new Error("Lấy danh sách hồ sơ thất bại");
   return res.json();
+};
+
+
+export const UndoArchive = async (id: number) => {
+  try {
+    const res = await fetch(`${BASE_URL}/${id}/huy-luu-tru`, {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+    if (!res.ok) throw new Error("Hủy lưu trữ thất bại");
+    return res.json();
+
+
+  } catch (error) {
+    console.error(error);
+  }
 };

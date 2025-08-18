@@ -3,6 +3,7 @@ import {
   Input,
   message,
   Modal,
+  Pagination,
   Popconfirm,
   Select,
   Space,
@@ -20,10 +21,13 @@ import {
   RecordAPI,
   search,
   transferRecord,
+  UndoArchive,
 } from "../../../repositories/record";
 import { AgencyAPI, getAgencies } from "@/repositories/agency";
 import { getWarehouses, WarehouseAPI } from "@/repositories/warehouse";
 export default function Record() {
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
   const [record, setRecord] = useState<RecordAPI[]>([]);
   const [agencies, setAgencies] = useState<AgencyAPI[]>([]);
   const [warehouses, setWarehouses] = useState<WarehouseAPI[]>([]);
@@ -89,13 +93,14 @@ export default function Record() {
     setLoading(true);
     try {
       const [recordData, agencyData, warehouseData] = await Promise.all([
-        getRecord(),
+        getRecord(page),
         getAgencies(),
         getWarehouses(),
       ]);
-      setRecord(recordData);
+      setRecord(recordData.data);
       console.log(recordData);
       setAgencies(agencyData);
+      setTotal(recordData.total);
       console.log("agencyData", agencyData);
       setWarehouses(warehouseData);
       console.log(warehouseData);
@@ -108,7 +113,7 @@ export default function Record() {
   };
   useEffect(() => {
     fetchData();
-  }, []);
+  }, [page]);
 
   const handleOk = async () => {
     if (!recordName.trim() || !selectedAgencyID || !selectedWarehouseID) {
@@ -170,6 +175,16 @@ export default function Record() {
     } catch (error) {
       console.error(error);
       message.error(`chuyển lưu trữ hồ sơ thất bại`);
+    }
+  };
+  const handleUndo = async (id: number) => {
+    try {
+      await UndoArchive(id);
+      message.success("Hủy lưu trữ thành công");
+      fetchData();
+    } catch (error) {
+      console.error(error);
+      message.error("Hủy lưu trữ hồ sơ thất bại");
     }
   };
   const handleDelete = async (id: number) => {
@@ -235,6 +250,16 @@ export default function Record() {
           </Button>
         </Space>
       ),
+    },
+    {
+      title: "",
+      key: "undo",
+      render: (_: unknown, record: RecordAPI) =>
+        record.ArchiveAgencyID === 99 ? (
+          <Button danger onClick={() => handleUndo(record.ID)}>
+            Hủy lưu trữ
+          </Button>
+        ) : null,
     },
   ];
   return (
@@ -373,6 +398,12 @@ export default function Record() {
           key={"ID"}
           pagination={false}
         ></Table>
+        <Pagination
+          current={page}
+          pageSize={5}
+          total={total}
+          onChange={(page) => setPage(page)}
+        />
       </div>
     </Layout>
   );
